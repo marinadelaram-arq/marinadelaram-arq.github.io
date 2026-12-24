@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Gravador com voz</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#d0ccc5;--acc:#e07a4f;--red:#e5483a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#vid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
+#vid.deitada{object-fit:contain}
+#vid.tras{transform:none}
+#dim{position:fixed;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));font:600 11px system-ui;color:rgba(255,255,255,.55)}
+#giro{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:2;pointer-events:none;transform-origin:0 0}
+#giro #baixo,#giro .modal{pointer-events:auto}
+#caixa{position:absolute;pointer-events:auto;border-radius:16px;background:rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+#tela{position:absolute;left:0;right:0;top:0;bottom:30px;overflow:hidden;touch-action:none;border-radius:16px 16px 0 0}
+#alca{position:absolute;left:0;right:40px;bottom:0;height:30px;display:grid;place-items:center;font:700 12px system-ui;color:rgba(255,255,255,.7);touch-action:none;cursor:move}
+#canto{position:absolute;right:0;bottom:0;width:40px;height:40px;display:grid;place-items:center;font-size:16px;color:rgba(255,255,255,.8);touch-action:none;cursor:nwse-resize}
+#rolo{position:absolute;left:0;right:0;padding:0 7%;text-align:center;will-change:transform}
+#rolo p{margin:0 0 1em;font-weight:600;line-height:1.32;opacity:.45;transition:opacity .3s;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#rolo p.on{opacity:1}
+.focado #tela{-webkit-mask-image:linear-gradient(#000 0,#000 70%,transparent);mask-image:linear-gradient(#000 0,#000 70%,transparent)}
+.focado #rolo p:not(.on){opacity:.15}
+#foco.on{background:var(--acc);color:#111}
+#rolo p.fim{color:var(--acc)}
+#faixa{position:absolute;left:0;right:0;height:2.7em;border-top:2px solid var(--acc);pointer-events:none}
+#baixo{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;align-items:center;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 40%)}
+.lin{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+button{font:700 14px system-ui,sans-serif;color:var(--ink);background:rgba(40,38,35,.75);border:0;border-radius:12px;min-width:44px;height:44px;padding:0 10px;flex:none;backdrop-filter:blur(4px)}
+button:disabled{opacity:.35}
+button:focus-visible{outline:2px solid var(--acc)}
+#rec{width:76px;height:76px;border-radius:50%;background:var(--red);border:5px solid #fff;font-size:0;padding:0}
+#rec.on{border-radius:22px;width:76px}
+#pausa,#fim,#reco{width:64px;height:52px;border-radius:26px}
+.grande{display:flex;gap:22px;align-items:center}
+#tempo{font:700 15px system-ui;min-height:20px;text-shadow:0 1px 3px #000}
+#tempo.rec{color:var(--red)}
+#play{background:var(--acc);color:#111}
+.v{font:700 12px system-ui;color:var(--soft);align-self:center;min-width:28px;text-align:center}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.82);z-index:5;padding:12px}
+.modal>div{background:#1c1b19;border-radius:16px;padding:18px;max-width:640px;width:100%;max-height:92%;overflow:auto}
+h2{margin:0 0 8px;font-size:20px}
+.modal p,.modal li{color:#d8d3cb;margin:0 0 6px;font-size:15px}
+.modal ol{padding-left:20px;margin:0 0 10px}
+.modal .lin{justify-content:flex-end}
+textarea{width:100%;height:min(40vh,40vw);font:16px/1.4 system-ui;background:#111;color:var(--ink);border:1px solid #3a3733;border-radius:10px;padding:10px}
+.ok{background:var(--acc);color:#111}
+.erro{color:#ff8a7a}
+#girar{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:#111;z-index:4;font-size:18px}
+#btgiro.on{background:var(--acc);color:#111}
+#gesto{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:3;font:700 13px system-ui;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:var(--soft)}
+#gesto i{display:block;height:4px;margin-top:4px;border-radius:2px;background:var(--acc);width:0;transition:width .1s}
+#gesto.ok{color:#fff}
+#parado{position:fixed;inset:0;z-index:3;display:none;place-items:center;pointer-events:none}
+#parado div{background:rgba(0,0,0,.72);border:3px solid var(--acc);border-radius:22px;padding:18px 26px;text-align:center;font:800 30px system-ui}
+#parado small{display:block;font:600 18px system-ui;color:var(--soft);margin-top:6px}
+#gestos.on{background:var(--acc);color:#111}
+</style></head><body>
+<video id="vid" playsinline muted autoplay></video>
+<div id="giro"><div id="caixa"><div id="tela"><div id="rolo"></div><div id="faixa"></div></div><div id="alca">⠿ arraste aqui para mover</div><div id="canto" aria-label="Mudar o tamanho">◢</div></div></div>
+<div id="baixo">
+  <div class="lin">
+    <button id="play">▶ Texto</button><button id="volta" aria-label="Voltar um parágrafo">⟲</button>
+    <button id="lento">−</button><span class="v" id="vel"></span><button id="rapido">+</button>
+    <button id="amenos">A−</button><button id="amais">A+</button>
+    <button id="foco" hidden>Foco</button><button id="gestos" hidden>✋✋ Gestos</button><button id="btcam" aria-label="Trocar de câmera">📷 Trocar</button><button id="btzoom" aria-label="Zoom da câmera">🔍 1,5x</button><button id="btgiro" aria-label="Girar o texto">⟳ Girar</button><button id="btcolar">Roteiro</button><button id="btajuda">?</button>
+  </div>
+  <span id="tempo"></span><span id="dim"></span>
+  <div class="grande"><button id="reco" disabled aria-label="Recomeçar do zero">↺</button><button id="pausa" disabled aria-label="Pausar a gravação">❚❚</button><button id="rec" disabled aria-label="Gravar">Gravar</button><button id="fim" disabled aria-label="Terminar e salvar">■</button></div>
+</div>
+<div id="girar"><div>Deixe o celular em pé 🔄<br><span style="color:var(--soft);font-size:15px">O vídeo é gravado na vertical.</span></div></div>
+
+<div id="vozst" style="position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:3;font:700 13px system-ui;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:var(--soft)">🎙️ voz: carregando…</div>
+<div id="gesto" style="display:none">✋✋ gestos: carregando…<i></i></div>
+<div id="parado"><div>❚❚ Pausado<small>diga <b>“continua”</b> para continuar</small></div></div>
+
+<div class="modal" id="inicio"><div>
+  <h2>Gravador com voz</h2>
+  <ol>
+    <li>Celular <b>em pé</b> (ou deitado, com ⟳ Girar), no tripé, com a câmera na altura dos olhos.</li>
+    <li>Toque em "Ligar a câmera" e permita câmera e microfone.</li>
+    <li>A câmera ocupa a tela toda, como no Reels. O texto passa por cima, logo abaixo da lente: leia na linha laranja.</li>
+    <li>Para mudar a caixa de texto de lugar, arraste pela barrinha de baixo dela. Para mudar o tamanho, puxe o ◢ do canto.</li>
+    <li><b>🎙️ “grava” e “encerra”:</b> com a câmera ligada, diga “grava” e a gravação começa. Diga “encerra” e ela termina e salva (como o ■).</li>
+    <li><b>🎙️ “volta”:</b> com a gravação pausada, diga “volta” e o texto sobe 3 linhas. Diga de novo e sobe mais 3. Quando achar o ponto, diga “continua”: a gravação e o texto seguem dali.</li>
+    <li><b>🎙️ Voz:</b> diga <b>“pausa”</b> sozinho, com uma pausinha antes e depois, e a gravação pausa. Diga <b>“continua”</b> e ela continua. O reconhecimento roda dentro do celular, sem internet. Na primeira vez ele leva um tempinho para carregar (o aviso lá em cima mostra).</li>
+    <li><b>Controle Bluetooth</b> (controle de selfie ou passador de slides): qualquer botão dele pausa e continua.</li>
+    <li><b>↺ Recomeçar:</b> toque duas vezes e a gravação atual é apagada, sem salvar. O texto volta ao começo e é só tocar em Gravar de novo.</li>
+    <li><b>📷 Frontal/Traseira:</b> troca de câmera (antes de gravar). A traseira filma melhor, mas a tela fica virada para o outro lado: o texto só serve para quem estiver atrás do celular. A voz ("pausa"/"continua") funciona com as duas.</li>
+    <li><b>🔍 Zoom:</b> a câmera abre em 1,5x (nunca no grande-angular). Toque para ir a 2x, depois 1x, e de volta a 1,5x. Só muda antes de gravar ou com a gravação pausada.</li>
+    <li><b>⟳ Girar:</b> para gravar na horizontal, vire o celular e toque em Girar até o texto e os botões ficarem em pé para você. Cada toque gira tudo um quarto de volta. O vídeo sai deitado certinho.</li>
+    <li>O botão vermelho grava e solta o texto. Tocar no texto pausa <b>só o texto</b>. ❚❚ pausa a gravação. ■ termina e salva.</li>
+  </ol>
+  <p class="erro" id="err"></p>
+  <div class="lin" style="justify-content:flex-end"><button class="ok" id="ligar">Ligar a câmera</button></div>
+</div></div>
+
+<div class="modal" id="colar"><div>
+  <h2>Roteiro</h2>
+  <p>Cole o texto inteiro. Deixe uma linha em branco entre os parágrafos. Ele fica guardado neste celular.</p>
+  <textarea id="area"></textarea>
+  <div class="lin" style="justify-content:flex-end;margin-top:8px"><button id="cola">Colar da área de transferência</button><button id="cancela">Cancelar</button><button class="ok" id="usa">Usar</button></div>
+</div></div>
+
+<div class="modal" id="salvo"><div>
+  <h2>Vídeo pronto ✓</h2>
+  <p id="info"></p>
+  <div class="lin" style="justify-content:center"><button class="ok" id="drive" style="font-size:20px;padding:14px 28px">Salvar no Drive</button></div>
+  <div class="lin" id="outras" hidden style="justify-content:center"><button id="baixar">Salvar no celular</button><button id="compart">Enviar (WhatsApp…)</button></div>
+  <div class="lin" style="justify-content:space-between"><a href="#" id="maisop" style="color:var(--soft);font-size:13px">outras opções</a><button id="fecha" hidden>Fechar</button></div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+let st = {fs:26, vel:5, dir:false, prev:true, texto:null, box:null};
+try { Object.assign(st, JSON.parse(localStorage.getItem('gravmaos1') || localStorage.getItem('gravcel1') || '{}')); } catch (e) {}
+if (st.foco === undefined) st.foco = true;
+st.gestos = false; st.foco = false; // gestures and focus mode removed at her request (lighter on the phone)
+const save = () => { try { localStorage.setItem('gravmaos1', JSON.stringify(st)); } catch (e) {} };
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tela = $('tela'), rolo = $('rolo'), faixa = $('faixa'), vid = $('vid');
+let y = 0, rodando = false, last = 0, stream = null, rec = null, partes = [], blob = null, nome = '', t0 = 0, tAcum = 0, wl = null;
+const ps = () => st.texto || ['Toque em "Roteiro" e cole o seu texto aqui.'];
+if (![0, 90, -90].includes(st.giro)) st.giro = 0;
+if (st.cam !== 'environment') st.cam = 'user';
+// the text box lives in a rotated frame: W x H are the frame's own width and height
+// the buttons and windows turn with the text: they live inside the rotated frame too
+['baixo', 'vozst', 'gesto', 'parado', 'inicio', 'colar', 'salvo'].forEach(id => $('giro').appendChild($(id)));
+const quadro = () => st.giro ? {W: innerHeight, H: innerWidth} : {W: innerWidth, H: innerHeight};
+// a finger movement on screen, expressed in the rotated frame
+const noQuadro = (dx, dy) => st.giro === 90 ? [dy, -dx] : st.giro === -90 ? [-dy, dx] : [dx, dy];
+function poeGiro() {
+  const g = $('giro'), a = st.giro, q = quadro();
+  g.style.width = q.W + 'px'; g.style.height = q.H + 'px';
+  g.style.transform = a === 90 ? `translate(${innerWidth}px,0) rotate(90deg)` : a === -90 ? `translate(0,${innerHeight}px) rotate(-90deg)` : 'none';
+  $('btgiro').classList.toggle('on', !!a);
+}
+const linhaY = () => Math.round(tela.clientHeight * 0.05);
+
+// ---------- teleprompter ----------
+function monta() {
+  poeCaixa();
+  rolo.style.fontSize = st.fs + 'px';
+  rolo.innerHTML = ps().map((p, k) => `<p data-k="${k}">${esc(p)}</p>`).join('') + '<p class="fim">fim ✓ · toque em ■</p>';
+  rolo.style.paddingTop = linhaY() + 'px'; rolo.style.paddingBottom = tela.clientHeight + 'px';
+  faixa.style.top = (linhaY() - 4) + 'px'; faixa.style.fontSize = st.fs + 'px';
+  aplica(); ui();
+}
+const maxY = () => Math.max(0, rolo.scrollHeight - tela.clientHeight);
+function atual() { let k = 0; const ly = y + linhaY() + st.fs; rolo.querySelectorAll('p[data-k]').forEach(p => { if (p.offsetTop <= ly) k = +p.dataset.k; }); return k; }
+function aplica() {
+  y = Math.max(0, Math.min(y, maxY()));
+  rolo.style.transform = `translateY(${-y}px)`;
+  const k = atual(); rolo.querySelectorAll('p[data-k]').forEach(p => p.classList.toggle('on', +p.dataset.k === k));
+  if (rodando && y >= maxY() - 1) { rodando = false; ui(); }
+}
+function passo(t) { if (!rodando) return; const dt = Math.min(0.1, (t - last) / 1000); last = t; y += st.vel * st.fs * 0.085 * dt; aplica(); requestAnimationFrame(passo); }
+function texto(on) { rodando = on; if (on) { last = performance.now(); requestAnimationFrame(passo); } ui(); }
+function irPara(k) { const p = rolo.querySelector(`p[data-k="${k}"]`); if (p) { y = p.offsetTop - linhaY(); aplica(); } }
+function reflow(f) { const k = atual(), ini = y < 2; f(); monta(); if (!ini) irPara(k); }
+
+let toque = null;
+tela.addEventListener('pointerdown', e => { toque = {x0: e.clientX, y0: e.clientY, yy: y, mov: false}; tela.setPointerCapture(e.pointerId); });
+tela.addEventListener('pointermove', e => { if (!toque) return; const d = noQuadro(e.clientX - toque.x0, e.clientY - toque.y0)[1]; if (Math.abs(d) > 8) toque.mov = true; if (toque.mov) { y = toque.yy - d; aplica(); } });
+tela.addEventListener('pointerup', () => { if (toque && !toque.mov) texto(!rodando); toque = null; });
+
+// ---------- camera ----------
+async function liga() {
+  $('err').textContent = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {facingMode: st.cam, width: {ideal: 3840}, height: {ideal: 2160}, frameRate: {ideal: 30}},
+      audio: {echoCancellation: false, noiseSuppression: true, autoGainControl: true}
+    });
+    await lentePrincipal();
+    vid.srcObject = stream; await vid.play().catch(() => {});
+    await poeZoom(zoomAt); firmaZoom(); ajusta(); vid.onresize = ajusta;
+    $('inicio').style.display = 'none'; ui();
+  } catch (e) {
+    $('err').textContent = 'Não consegui ligar a câmera (' + (e.name || e) + '). Confira se o Chrome tem permissão de câmera e microfone (cadeado ao lado do endereço) e tente de novo.';
+  }
+}
+function ajusta() { const w = vid.videoWidth, hh = vid.videoHeight; if (!w) return; vid.classList.toggle('deitada', w > hh); $('dim').textContent = `${w}x${hh}`; }
+async function acorda() { try { if ('wakeLock' in navigator) wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && rec) acorda(); });
+
+// ---------- vertical: if the camera delivers a landscape picture, record a 9:16 centre crop ----------
+let corte = null, tamanho = '';
+function fonteVertical() {
+  const w = vid.videoWidth, hh = vid.videoHeight;
+  tamanho = w ? `${w}x${hh}` : ''; return stream; // record the whole frame; reframing happens in the edit
+  if (!w || hh >= w) return stream;
+  const cw = Math.round(hh * 9 / 16 / 2) * 2, cv = document.createElement('canvas'); cv.width = cw; cv.height = hh;
+  const g = cv.getContext('2d'), x = (w - cw) / 2;
+  const desenha = () => g.drawImage(vid, x, 0, cw, hh, 0, 0, cw, hh);
+  desenha(); corte = setInterval(desenha, 1000 / 30);
+  const out = cv.captureStream(30); stream.getAudioTracks().forEach(t => out.addTrack(t));
+  tamanho = `${cw}x${hh} (cortado de ${w}x${hh})`;
+  return out;
+}
+// ---------- recording ----------
+function tipo() { for (const t of ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; return ''; }
+let avisoT = '';
+const seg = () => Math.floor((tAcum + (rec && rec.state === 'recording' ? performance.now() - t0 : 0)) / 1000);
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+setInterval(() => { const tp = $('tempo'); if (!rec) { tp.textContent = avisoT; return; } tp.className = rec.state === 'recording' ? 'rec' : ''; tp.textContent = (rec.state === 'recording' ? '● ' : '❚❚ ') + mmss(seg()); }, 250);
+function gravar() {
+  if (!stream || rec) return;
+  partes = []; blob = null; avisoT = '';
+  const fonte = fonteVertical();
+  try { rec = new MediaRecorder(fonte, {mimeType: tipo(), videoBitsPerSecond: 30000000, audioBitsPerSecond: 160000}); }
+  catch (e) { rec = new MediaRecorder(fonte); }
+  rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+  rec.onstop = pronto;
+  rec.start(2000); t0 = performance.now(); tAcum = 0; acorda();
+  texto(true); ui();
+}
+function bipe(f) { try { const a = bipe.a || (bipe.a = new AudioContext()); a.resume(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.25, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.18); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.2); } catch (e) {} }
+function pausa() {
+  if (!rec) return;
+  if (rec.state === 'recording') { rec.pause(); tAcum += performance.now() - t0; texto(false); bipe(520); }
+  else { rec.resume(); t0 = performance.now(); texto(true); }
+  ui();
+}
+function continua() { if (!rec || rec.state !== 'paused') return; bipe(880); setTimeout(pausa, 350); }
+function recomeca() {
+  if (!rec) return;
+  const b = $('reco');
+  if (!b.dataset.arma) { b.dataset.arma = '1'; b.textContent = 'Apagar?'; b.style.width = 'auto'; setTimeout(() => { delete b.dataset.arma; b.textContent = '↺'; b.style.width = ''; }, 3000); return; }
+  delete b.dataset.arma; b.textContent = '↺'; b.style.width = '';
+  texto(false);
+  rec.ondataavailable = null;
+  rec.onstop = () => {
+    partes = []; blob = null; rec = null; tAcum = 0; y = 0; aplica();
+    if (wl) { wl.release().catch(() => {}); wl = null; }
+    avisoT = 'Apagado ↺ toque em Gravar para começar de novo';
+    bipe(440); ui();
+  };
+  rec.stop(); if (corte) { clearInterval(corte); corte = null; }
+}
+function fim() { if (!rec) return; if (rec.state === 'recording') tAcum += performance.now() - t0; texto(false); rec.stop(); if (corte) { clearInterval(corte); corte = null; } }
+// ---------- MediaRecorder MP4s come out with duration 0 in the header: write the real one ----------
+async function ajustaDuracao(b, ms, giro) {
+  try {
+    const head = new Uint8Array(await b.slice(0, Math.min(b.size, 1 << 20)).arrayBuffer());
+    const dv = new DataView(head.buffer);
+    const tipoB = o => String.fromCharCode(head[o + 4], head[o + 5], head[o + 6], head[o + 7]);
+    const filhos = (ini, fim) => { const r = {}; let o = ini; while (o + 8 <= fim) { const s = dv.getUint32(o); if (s < 8 || o + s > fim) return null; (r[tipoB(o)] = r[tipoB(o)] || []).push(o); o += s; } return r; };
+    const topo = filhos(0, head.length) || {};
+    let moov = -1, o = 0;
+    while (o + 8 <= head.length) { const s = dv.getUint32(o); if (s < 8) return b; if (tipoB(o) === 'moov') { moov = o; break; } o += s; }
+    if (moov < 0) return b;
+    const msz = dv.getUint32(moov); if (moov + msz > head.length) return b;
+    const mv = filhos(moov + 8, moov + msz); if (!mv || !mv.mvhd) return b;
+    const mvhd = mv.mvhd[0], v = head[mvhd + 8], ts = dv.getUint32(mvhd + (v === 1 ? 28 : 20));
+    const dur = Math.round(ms / 1000 * ts);
+    const p64 = (at, x) => { dv.setUint32(at, Math.floor(x / 4294967296)); dv.setUint32(at + 4, x >>> 0); };
+    if (v === 1) p64(mvhd + 32, dur); else dv.setUint32(mvhd + 24, dur >>> 0);
+    (mv.trak || []).forEach(t => { const k = filhos(t + 8, t + dv.getUint32(t)); if (!k || !k.tkhd) return; const h = k.tkhd[0]; if (head[h + 8] === 1) p64(h + 36, dur); else dv.setUint32(h + 28, dur >>> 0);
+      const mx = h + (head[h + 8] === 1 ? 60 : 48), tw = dv.getUint32(mx + 36) / 65536, th = dv.getUint32(mx + 40) / 65536;
+      if (giro && tw && th && tw < th) { // video track recorded upright while the phone lay on its side
+        const M = giro === 90 ? [0, 65536, 0, -65536, 0, 0, th * 65536, 0, 1 << 30] : [0, -65536, 0, 65536, 0, 0, 0, tw * 65536, 1 << 30];
+        M.forEach((x, i) => dv.setInt32(mx + i * 4, x | 0));
+      } });
+    if (!mv.mvex) return new Blob([head.subarray(0, moov + msz), b.slice(moov + msz)], {type: b.type});
+    const mvex = mv.mvex[0], ex = filhos(mvex + 8, mvex + dv.getUint32(mvex));
+    if (ex && ex.mehd) { const m = ex.mehd[0]; if (head[m + 8] === 1) p64(m + 12, dur); else dv.setUint32(m + 12, dur >>> 0); return new Blob([head.subarray(0, moov + msz), b.slice(moov + msz)], {type: b.type}); }
+    const mehd = new Uint8Array(20), dm = new DataView(mehd.buffer);
+    dm.setUint32(0, 20); mehd.set([109, 101, 104, 100], 4); mehd[8] = 1; dm.setUint32(12, Math.floor(dur / 4294967296)); dm.setUint32(16, dur >>> 0);
+    dv.setUint32(moov, msz + 20); dv.setUint32(mvex, dv.getUint32(mvex) + 20);
+    return new Blob([head.subarray(0, mvex + 8), mehd, head.subarray(mvex + 8, moov + msz), b.slice(moov + msz)], {type: b.type});
+  } catch (e) { return b; }
+}
+async function pronto() {
+  const mt = rec.mimeType || 'video/webm', ext = mt.includes('mp4') ? 'mp4' : 'webm';
+  blob = new Blob(partes, {type: mt.split(';')[0]});
+  if (ext === 'mp4') blob = await ajustaDuracao(blob, tAcum, st.cam === 'environment' ? -st.giro : st.giro); // back camera is not mirrored, so it lies the other way
+  const d = new Date(), h = `${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}`;
+  nome = `gravacao-celular-${d.getDate()}-${d.getMonth() + 1}-${h}.${ext}`;
+  const s = tamanho;
+  $('info').textContent = `${nome} · ${mmss(Math.floor(tAcum / 1000))} · ${(blob.size / 1048576).toFixed(0)} MB ${s ? '· ' + s : ''}. Toque em Salvar no Drive.`;
+  salvoDrive = false; $('drive').textContent = 'Salvar no Drive'; $('fecha').hidden = true; $('outras').hidden = true; $('maisop').hidden = false;
+  rec = null; if (wl) { wl.release().catch(() => {}); wl = null; }
+  $('salvo').style.display = 'grid'; ui();
+  baixa(); $('info').textContent += ' Já salvei uma cópia no celular (Downloads).';
+}
+function baixa() { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+async function compartilha() {
+  if (!blob) return;
+  const f = new File([blob], nome, {type: nome.endsWith('.mp4') ? 'video/mp4' : 'video/webm'});
+  if (!(navigator.canShare && navigator.canShare({files: [f]}))) { $('info').textContent = 'Este celular não deixou enviar daqui. Use "Salvar no celular".'; return; }
+  try { await navigator.share({files: [f]}); }
+  catch (e) { if (e.name !== 'AbortError') $('info').textContent = 'Não consegui enviar (' + e.name + '). Use "Salvar no celular".'; }
+}
+
+function ui() {
+  $('vel').textContent = 'v' + st.vel;
+  $('play').textContent = rodando ? '❚❚ Texto' : '▶ Texto';
+  $('rec').disabled = !stream || !!rec; $('btcam').disabled = !!rec;
+  $('pausa').disabled = !rec; $('fim').disabled = !rec; $('reco').disabled = !rec;
+  $('rec').classList.toggle('on', !!rec);
+  $('pausa').textContent = rec && rec.state === 'paused' ? '▶' : '❚❚';
+  $('parado').style.display = rec && rec.state === 'paused' ? 'grid' : 'none';
+  $('gestos').classList.toggle('on', !!st.gestos);
+  save();
+}
+$('ligar').onclick = liga;
+$('rec').onclick = gravar; $('reco').onclick = recomeca; $('pausa').onclick = pausa; $('fim').onclick = fim;
+$('play').onclick = () => texto(!rodando);
+$('volta').onclick = () => { const k = atual(); irPara(Math.max(0, y < 2 ? 0 : (rolo.querySelector(`p[data-k="${k}"]`).offsetTop < y + linhaY() - st.fs ? k : k - 1))); };
+$('lento').onclick = () => { st.vel = Math.max(1, st.vel - 1); ui(); };
+$('rapido').onclick = () => { st.vel = Math.min(15, st.vel + 1); ui(); };
+$('amenos').onclick = () => reflow(() => st.fs = Math.max(18, st.fs - 2));
+$('amais').onclick = () => reflow(() => st.fs = Math.min(60, st.fs + 2));
+$('btcolar').onclick = () => { texto(false); $('area').value = (st.texto || []).join('\n\n'); $('colar').style.display = 'grid'; };
+$('cola').onclick = async () => { try { $('area').value = await navigator.clipboard.readText(); } catch (e) {} };
+$('cancela').onclick = () => $('colar').style.display = 'none';
+$('usa').onclick = () => { const t = $('area').value.split(/\n\s*\n/).map(s => s.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean); st.texto = t.length ? t : null; y = 0; $('colar').style.display = 'none'; monta(); };
+// switch front/back camera: only the picture changes, the microphone (and voice control) stays the same
+async function trocaCam() {
+  if (rec) return;
+  const novo = st.cam === 'user' ? 'environment' : 'user', V = {width: {ideal: 3840}, height: {ideal: 2160}, frameRate: {ideal: 30}};
+  $('tempo').textContent = 'trocando de câmera…';
+  // many phones cannot open two cameras at once: release the current one first
+  if (stream) stream.getVideoTracks().forEach(t => { t.stop(); stream.removeTrack(t); });
+  const tenta = async c => { try { return await navigator.mediaDevices.getUserMedia({video: Object.assign({}, V, c)}); } catch (e) { return null; } };
+  let ns = await tenta({facingMode: {exact: novo}});
+  if (!ns) { // fall back to picking the camera by its name
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const tras = c => /back|rear|tras|environment|traseira/i.test(c.label);
+    const alvo = cams.find(c => novo === 'environment' ? tras(c) : !tras(c)) || cams.find(c => c.deviceId !== ((stream && stream._dev) || ''));
+    if (alvo) ns = await tenta({deviceId: {exact: alvo.deviceId}});
+  }
+  if (!ns) ns = await tenta({facingMode: novo});
+  if (!ns) { ns = await tenta({facingMode: st.cam}); $('tempo').textContent = 'Não consegui ligar a outra câmera neste celular.'; }
+  else { st.cam = novo; save(); $('tempo').textContent = ''; }
+  if (ns && stream) { ns.getVideoTracks().forEach(t => stream.addTrack(t)); vid.srcObject = null; vid.srcObject = stream; await vid.play().catch(() => {}); }
+  if (st.cam === 'environment') await lentePrincipal();
+  await poeZoom(zoomAt); firmaZoom(); poeCam(); ajusta(); ui();
+}
+// back camera: some phones open the wide-angle lens when asked for 4K. Use the main lens ("camera2 0") instead.
+async function lentePrincipal() {
+  try {
+    if (st.cam !== 'environment' || !stream) return;
+    const atual = stream.getVideoTracks()[0], lab = (atual && atual.label) || '';
+    if (/camera2 0\b/.test(lab)) return;
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const prin = cams.find(c => /camera2 0\b/.test(c.label) && /back|rear|tras/i.test(c.label));
+    if (!prin || (atual && atual.getSettings().deviceId === prin.deviceId)) return;
+    atual.stop(); stream.removeTrack(atual);
+    const ns = await navigator.mediaDevices.getUserMedia({video: {deviceId: {exact: prin.deviceId}, width: {ideal: 3840}, height: {ideal: 2160}, frameRate: {ideal: 30}}});
+    ns.getVideoTracks().forEach(t => stream.addTrack(t));
+  } catch (e) {}
+}
+// zoom: 1x by default (never the 0.6x wide angle); the 🔍 button cycles 1x → 1.5x → 2x
+let zoomAt = 1.5;
+async function poeZoom(z) {
+  zoomAt = z; const t = stream && stream.getVideoTracks()[0];
+  try { const c = t.getCapabilities ? t.getCapabilities() : {}; if (c.zoom) { const v = Math.min(c.zoom.max, Math.max(c.zoom.min, z)); await t.applyConstraints({advanced: [{zoom: v}]}); } } catch (e) {}
+  $('btzoom').textContent = '🔍 ' + String(z).replace('.', ',') + 'x';
+}
+// right after the camera opens some phones ignore the zoom (the picture stays on the 0.6x wide angle while the button says 1,5x):
+// apply it again a few times, nudging to another value first, the same as tapping 🔍 by hand
+async function firmaZoom() {
+  for (const ms of [600, 1500, 3000]) {
+    await new Promise(r => setTimeout(r, ms));
+    const t = stream && stream.getVideoTracks()[0]; if (!t || (rec && rec.state === 'recording')) return;
+    try {
+      const c = t.getCapabilities ? t.getCapabilities() : {}; if (!c.zoom) return;
+      const alvo = Math.min(c.zoom.max, Math.max(c.zoom.min, zoomAt)), outro = alvo + 0.5 <= c.zoom.max ? alvo + 0.5 : alvo - 0.5;
+      await t.applyConstraints({advanced: [{zoom: outro}]});
+      await new Promise(r => setTimeout(r, 150));
+      await t.applyConstraints({advanced: [{zoom: alvo}]});
+    } catch (e) {}
+  }
+}
+$('btzoom').onclick = () => { if (!rec || rec.state !== 'recording') poeZoom(zoomAt === 1 ? 1.5 : zoomAt === 1.5 ? 2 : 1); };
+function poeCam() { vid.classList.toggle('tras', st.cam === 'environment'); $('btcam').textContent = st.cam === 'environment' ? '📷 Traseira' : '📷 Frontal'; }
+$('btcam').onclick = trocaCam; poeCam();
+$('btgiro').onclick = () => { reflow(() => { st.giro = st.giro === 0 ? 90 : st.giro === 90 ? -90 : 0; }); save(); };
+$('btajuda').onclick = () => $('inicio').style.display = 'grid';
+$('baixar').onclick = baixa; $('compart').onclick = compartilha;
+// ---------- save straight to the viewer's own Google Drive (only files this app creates: drive.file) ----------
+const CLIENT_ID = '569133840397-ac7tktap97n1lib77m6evaa20liesugb.apps.googleusercontent.com';
+const PASTAS = ['VÍDEOS DO GRAVADOR'];
+let tc = null, tok = null, tokAte = 0, pedido = null;
+if (CLIENT_ID.endsWith('.apps.googleusercontent.com')) {
+  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+  s.onload = () => {
+    tc = google.accounts.oauth2.initTokenClient({client_id: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: r => { if (r.access_token) { tok = r.access_token; tokAte = Date.now() + (r.expires_in - 60) * 1000; if (pedido) { const f = pedido; pedido = null; f(); } } }});
+    $('drive').hidden = false;
+  };
+  document.head.appendChild(s);
+}
+let salvoDrive = false;
+const api = (u, o = {}) => fetch(u, Object.assign({}, o, {headers: Object.assign({Authorization: 'Bearer ' + tok}, o.headers || {})}));
+async function pasta(nome, pai) {
+  const q = encodeURIComponent(`name='${nome.replace(/'/g, "\\'")}' and mimeType='application/vnd.google-apps.folder' and trashed=false` + (pai ? ` and '${pai}' in parents` : ''));
+  const r = await (await api(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`)).json();
+  if (r.files && r.files.length) return r.files[0].id;
+  const c = await api('https://www.googleapis.com/drive/v3/files?fields=id', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: nome, mimeType: 'application/vnd.google-apps.folder', parents: pai ? [pai] : undefined})});
+  return (await c.json()).id;
+}
+async function sobe() {
+  const info = $('info');
+  try {
+    $('drive').disabled = true;
+    info.textContent = 'Preparando a pasta no Drive…';
+    let pai = null; for (const n of PASTAS) pai = await pasta(n, pai);
+    const tipoF = nome.endsWith('.mp4') ? 'video/mp4' : 'video/webm';
+    const ini = await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {method: 'POST',
+      headers: {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': tipoF, 'X-Upload-Content-Length': String(blob.size)},
+      body: JSON.stringify({name: nome, parents: [pai]})});
+    if (!ini.ok) throw new Error('início ' + ini.status);
+    const url = ini.headers.get('Location'), N = blob.size, PEDACO = 128 * 262144;
+    let at = 0;
+    while (at < N) {
+      const fim = Math.min(N, at + PEDACO);
+      let r, tent = 0;
+      while (true) {
+        try { r = await fetch(url, {method: 'PUT', headers: {'Content-Range': `bytes ${at}-${fim - 1}/${N}`}, body: blob.slice(at, fim)}); break; }
+        catch (e) { if (++tent > 5) throw e; info.textContent = 'Internet oscilou, tentando de novo…'; await new Promise(ok => setTimeout(ok, 2000 * tent)); }
+      }
+      if (r.status === 308) { const g = r.headers.get('Range'); at = g ? +g.split('-')[1] + 1 : fim; }
+      else if (r.ok) at = N;
+      else throw new Error('envio ' + r.status);
+      info.textContent = `Enviando para o Drive… ${Math.round(at / N * 100)}% (não feche esta tela)`;
+    }
+    info.textContent = `Salvo no Drive ✓  ${PASTAS.join(' › ')} › ${nome}`; salvoDrive = true; $('drive').textContent = 'Salvo ✓'; $('fecha').hidden = false;
+  } catch (e) {
+    info.textContent = 'Não consegui salvar no Drive (' + (e.message || e) + '). Toque de novo em Salvar no Drive. Se não for, use Salvar no celular.'; $('outras').hidden = false;
+  } finally { $('drive').disabled = false; }
+}
+$('drive').onclick = () => {
+  if (!blob || salvoDrive) return;
+  if (!tc) { $('info').textContent = 'O Drive ainda está carregando. Espere 2 segundos e toque de novo.'; return; }
+  if (tok && Date.now() < tokAte) sobe(); else { pedido = sobe; tc.requestAccessToken({prompt: tok ? '' : 'consent'}); }
+};
+$('maisop').onclick = e => { e.preventDefault(); $('outras').hidden = false; $('maisop').hidden = true; $('fecha').hidden = false; };
+$('fecha').onclick = () => $('salvo').style.display = 'none';
+$('gestos').onclick = () => { st.gestos = !st.gestos; ui(); mostra(); };
+
+// ---------- gestures: only when BOTH hands make the same sign ----------
+let vistos = [], maos = 0, gcria = null, modo = 'GPU', erros = 0, gerro = '';
+const gc = document.createElement('canvas'), gx = gc.getContext('2d', {willReadFrequently: true});
+const EMO = {Pointing_Up: '☝️', Open_Palm: '✋', Closed_Fist: '✊', Victory: '✌️', Thumb_Up: '👍', Thumb_Down: '👎', ILoveYou: '🤟', None: '·'};
+let rg = null, ultimo = '', conta = 0, espera = 0, tGest = 0;
+const PRECISA = 5, PRECISA1 = 12; // two hands ~0.5 s, one hand ~1.2 s
+let precisa = PRECISA; // ~0.6 s at 10 checks per second
+function mostra(nome, frac) {
+  const g = $('gesto');
+  if (!st.gestos) { g.firstChild.textContent = '✋✋ gestos desligados'; g.className = ''; g.lastChild.style.width = 0; return; }
+  if (!rg) return;
+  g.className = 'ok';
+  const ve = maos ? ` · vejo ${maos} ${maos > 1 ? 'mãos' : 'mão'} ${vistos.map(v => EMO[v] || '·').join(' ')}` : ' · não vejo mãos';
+  if (gerro) { g.firstChild.textContent = '✋✋ erro nos gestos: ' + gerro; return; }
+  g.firstChild.textContent = (nome === 'Pointing_Up' ? '☝️☝️ pausando…' : nome === 'Open_Palm' ? '✋✋ continuando…' : '✋✋ gestos ligados') + ve + (rec ? '' : ' (grave para usar)');
+  g.lastChild.style.width = (frac ? Math.round(frac * 100) : 0) + '%';
+}
+async function carrega() {
+  try {
+    const m = await import('../gestos/lib/vision_bundle.mjs');
+    const fs = await m.FilesetResolver.forVisionTasks('../gestos/lib');
+    const op = d => ({baseOptions: {modelAssetPath: '../gestos/lib/gesture_recognizer.task', delegate: d}, runningMode: 'VIDEO', numHands: 2});
+    gcria = d => m.GestureRecognizer.createFromOptions(fs, op(d));
+    try { rg = await gcria('GPU'); } catch (e) { rg = await gcria('CPU'); modo = 'CPU'; }
+    mostra(); setInterval(olha, 100);
+  } catch (e) { $('gesto').firstChild.textContent = '✋✋ gestos não carregaram (' + (e.message || e) + ')'; }
+}
+function olha() {
+  if (!rg || !st.gestos || !stream || vid.readyState < 2) return;
+  const t = performance.now(); if (t <= tGest) return; tGest = t;
+  let nome = '';
+  try {
+    const W = 320, H = Math.round(W * (vid.videoHeight || 16) / (vid.videoWidth || 9));
+    if (gc.width !== W || gc.height !== H) { gc.width = W; gc.height = H; }
+    gx.drawImage(vid, 0, 0, W, H);
+    const r = rg.recognizeForVideo(gc, t), gs = (r.gestures || []).map(x => x[0]).filter(c => c && c.score > 0.45);
+    vistos = gs.map(c => c.categoryName); maos = (r.landmarks || []).length;
+    if (gs.length >= 2 && gs[0].categoryName === gs[1].categoryName) { nome = gs[0].categoryName; precisa = PRECISA; }
+    else { const um = gs.find(c => (c.categoryName === 'Pointing_Up' || c.categoryName === 'Open_Palm') && c.score > 0.6); if (um) { nome = um.categoryName; precisa = PRECISA1; } }
+    erros = 0; gerro = '';
+  } catch (e) {
+    erros++; gerro = String(e.message || e).slice(0, 60); mostra();
+    if (erros > 5 && modo === 'GPU' && gcria) { modo = 'CPU'; const velho = rg; rg = null; gcria('CPU').then(x => { rg = x; erros = 0; try { velho.close(); } catch (_) {} }).catch(() => { rg = velho; }); }
+    return;
+  }
+  const util = (nome === 'Pointing_Up' && rec && rec.state === 'recording') || (nome === 'Open_Palm' && rec && rec.state === 'paused');
+  if (!util || t < espera) { ultimo = ''; conta = 0; mostra(); return; }
+  conta = nome === ultimo ? conta + 1 : 1; ultimo = nome; mostra(nome, conta / precisa);
+  if (conta >= precisa) { conta = 0; ultimo = ''; espera = t + 1500; if (nome === 'Pointing_Up') pausa(); else continua(); mostra(); }
+}
+// carrega(); gestures off: the hand model was too heavy while recording
+// ---------- double clap (local sound analysis, nothing leaves the phone) ----------
+const PALMAS = false;
+let pa = null, palmas = [], baseRms = 0.01, ultPalma = 0, ultAcao = 0;
+function alterna(origem) {
+  const t = performance.now(); if (t - ultAcao < 1500 || !rec) return;
+  ultAcao = t; espera = t + 1500;
+  const ia = rec.state === 'recording';
+  if (ia) pausa(); else continua();
+  const g = $('gesto'); g.firstChild.textContent = (origem === 'palma' ? '👏👏 ' : origem === 'voz' ? '🎙️ ' : '🔘 ') + (ia ? 'pausado' : 'continuando…');
+}
+function preparaPalmas() {
+  if (pa || !stream || !stream.getAudioTracks().length) { if (pa) pa.ctx.resume(); return; }
+  try {
+    const ctx = new AudioContext(), src = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an);
+    pa = {ctx, an, buf: new Float32Array(512), prev: 0.01};
+    ctx.resume();
+    setInterval(ouve, 12);
+  } catch (e) { pa = null; }
+}
+function ouve() {
+  if (!pa || !rec || !PALMAS) return;
+  pa.an.getFloatTimeDomainData(pa.buf);
+  let s = 0, pk = 0; for (const v of pa.buf) { s += v * v; const a = Math.abs(v); if (a > pk) pk = a; }
+  const rms = Math.sqrt(s / pa.buf.length), t = performance.now();
+  const subida = rms / Math.max(pa.prev, 0.002);
+  pa.prev = rms;
+  if (rms < baseRms * 3) baseRms = baseRms * 0.995 + rms * 0.005;
+  if (pk > 0.25 && subida > 3.5 && rms > baseRms * 6 && t - ultPalma > 120) {
+    ultPalma = t; palmas = palmas.filter(x => t - x < 900); palmas.push(t);
+    const g = $('gesto'); g.lastChild.style.width = (palmas.length >= 2 ? 100 : 50) + '%'; setTimeout(() => { g.lastChild.style.width = 0; }, 400);
+    if (palmas.length >= 2 && t - palmas[palmas.length - 2] > 150) { palmas = []; alterna('palma'); }
+  }
+}
+setInterval(preparaPalmas, 1000);
+$('rec').addEventListener('click', preparaPalmas);
+// ---------- voice words "pausa" / "continua" (Vosk, offline, runs on the phone) ----------
+let vz = null, vzRec = null, vzOuvido = '';
+function vozSt(t) { $('vozst').textContent = t; }
+async function carregaVoz() {
+  try {
+    await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = '../voz/vosk.js'; s.onload = ok; s.onerror = () => erro(new Error('vosk.js')); document.head.appendChild(s); });
+    vozSt('🎙️ voz: carregando o português…');
+    const partes = await Promise.all(['../voz/modelo-pt.tar.gz.parte1', '../voz/modelo-pt.tar.gz.parte2'].map(async u => { const r = await fetch(u); if (!r.ok) throw new Error('modelo ' + r.status); return r.blob(); }));
+    vz = await Vosk.createModel(URL.createObjectURL(new Blob(partes, {type: 'application/gzip'})));
+    vozSt('🎙️ voz pronta · “grava” “pausa” “volta” “continua” “encerra”');
+    ligaVoz();
+  } catch (e) { vozSt('🎙️ voz não carregou (' + (e.message || e) + ')'); }
+}
+function ligaVoz() {
+  if (!vz || vzRec || !pa) return;
+  try {
+    const ctx = pa.ctx, SR = 16000;
+    // spoken commands (several ways of saying each) and look-alike decoys so ordinary speech is not forced onto them
+    const CMD = {pausa: 'pausa', volta: 'volta', continua: 'continua', grava: 'play', encerra: 'stop'};
+    const ISCAS = ['voltou', 'revolta', 'solta', 'bota', 'olha', 'passa', 'causa', 'pouca', 'posso', 'pausado', 'pasta', 'casa', 'pois', 'paz', 'conta', 'contínua', 'contigo', 'continuar', 'continuou', 'cotidiana', 'gravação', 'grande', 'está', 'plano', 'prato', 'termo', 'com', 'que', 'e', 'a', 'o', 'de', 'para', 'não', 'isso', 'então', 'aqui', 'cliente', 'projeto', 'pausar', 'pause', 'pensa', 'precisa', 'pega', 'coisa', 'caos', 'cada', 'prancha', 'pronta', 'pontua', 'pela', 'pequena', 'poderia', 'tarefa', 'termina', 'terminar', 'tema', 'toma', 'toda', 'tecla', 'gravar', 'cava', 'volte', 'voltar', 'continue'];
+    vzRec = new vz.KaldiRecognizer(SR, JSON.stringify([...Object.keys(CMD), ...ISCAS, '[unk]']));
+    vzRec.setWords(true);
+    let feito = false, ultParcial = '';
+    const age = (c, fonte) => {
+      const grav = rec && rec.state === 'recording', pausado = rec && rec.state === 'paused';
+      if (c === 'pausa' && grav) { feito = true; alterna('voz'); vozSt('🎙️ ouvi “pausa”'); }
+      else if (c === 'continua' && pausado) { feito = true; alterna('voz'); vozSt('🎙️ ouvi “continua”'); }
+      else if (c === 'volta' && !grav) { feito = true; texto(false); y -= 3 * 1.32 * st.fs; aplica(); bipe(660); vozSt('🎙️ ouvi “volta” · 3 linhas para trás'); }
+      else if (c === 'play' && stream && !rec && fonte === 'final') { feito = true; vozSt('🎙️ ouvi “grava” · gravando'); gravar(); }
+      else if (c === 'stop' && rec && fonte === 'final') { feito = true; vozSt('🎙️ ouvi “encerra” · salvando'); bipe(330); fim(); }
+    };
+    // fast path: act on the running guess as soon as it shows the same lone command twice (pausa, volta, continua)
+    vzRec.on('partialresult', m => {
+      const t = ((m.result && m.result.partial) || '').trim();
+      if (!feito && t && t === ultParcial && !t.includes(' ') && CMD[t] && ['pausa', 'volta', 'continua'].includes(CMD[t])) age(CMD[t], 'parcial');
+      ultParcial = t;
+    });
+    vzRec.on('result', m => {
+      const r = m.result || {}, ws = r.result || [], txt = (r.text || '').trim(), ja = feito;
+      feito = false; ultParcial = '';
+      if (!txt) return;
+      vzOuvido = txt;
+      if (ja || ws.length !== 1 || !CMD[txt]) return; // only a word said on its own
+      const c = CMD[txt];
+      if (ws[0].conf < ({pausa: 0.85, stop: 0.75, play: 0.8}[c] || 0.6)) return;
+      age(c, 'final'); feito = false; // a final answer closes the phrase: the next one starts clean
+    });
+    // feed the recogniser 16 kHz audio (a third of the work at 48 kHz), in small blocks so it answers sooner
+    const src = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    const sp = ctx.createScriptProcessor(2048, 1, 1), mudo = ctx.createGain(); mudo.gain.value = 0;
+    const k = ctx.sampleRate / SR;
+    sp.onaudioprocess = e => {
+      try {
+        const x = e.inputBuffer.getChannelData(0), n = Math.floor(x.length / k), out = new Float32Array(n);
+        for (let i = 0; i < n; i++) { const a = Math.floor(i * k), b = Math.min(x.length, Math.floor((i + 1) * k)); let s = 0; for (let j = a; j < b; j++) s += x[j]; out[i] = s / Math.max(1, b - a); }
+        vzRec.acceptWaveformFloat(out, SR);
+      } catch (_) {}
+    };
+    src.connect(sp); sp.connect(mudo); mudo.connect(ctx.destination);
+  } catch (e) { vozSt('🎙️ voz com erro (' + (e.message || e) + ')'); }
+}
+setInterval(ligaVoz, 1000);
+carregaVoz();
+// ---------- Bluetooth remote / keyboard: any key toggles pause ----------
+document.addEventListener('keydown', e => {
+  if (!rec || document.activeElement === $('area')) return;
+  if (['Enter', ' ', 'PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'AudioVolumeUp', 'AudioVolumeDown', 'MediaPlayPause', 'b', 'B', '.'].includes(e.key)) { e.preventDefault(); alterna('botao'); }
+});
+// ---------- movable, resizable text box ----------
+const BOX0 = {x:0.03, y:0.01, w:0.94, h:0.38}, FOCO0 = {x:0.14, y:0, w:0.72, h:0.14};
+const chave = () => st.giro ? 'boxGiro' : st.foco ? 'boxFoco' : 'box', box0 = () => st.foco ? FOCO0 : BOX0;
+function poeCaixa() {
+  document.body.classList.toggle('focado', !!st.foco); $('foco').classList.toggle('on', !!st.foco);
+  const b = st[chave()] || Object.assign({}, box0()); st[chave()] = b;
+  poeGiro(); const {W, H} = quadro(), c = $('caixa');
+  b.w = Math.min(1, Math.max(0.3, b.w)); b.h = Math.min(0.9, Math.max(0.08, b.h));
+  b.x = Math.min(1 - b.w, Math.max(0, b.x)); b.y = Math.min(1 - b.h, Math.max(0, b.y));
+  c.style.left = b.x * W + 'px'; c.style.top = b.y * H + 'px'; c.style.width = b.w * W + 'px'; c.style.height = b.h * H + 'px';
+}
+function arrasta(el, f) {
+  let o = null;
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); o = {x: e.clientX, y: e.clientY, b: Object.assign({}, st[chave()] || box0())}; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!o) return; const q = quadro(), [fx, fy] = noQuadro(e.clientX - o.x, e.clientY - o.y); st[chave()] = f(o.b, fx / q.W, fy / q.H); poeCaixa(); });
+  const solta = () => { if (!o) return; o = null; reflow(() => {}); };
+  el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
+}
+arrasta($('alca'), (b, dx, dy) => Object.assign({}, b, {x: b.x + dx, y: b.y + dy}));
+arrasta($('canto'), (b, dx, dy) => Object.assign({}, b, {w: b.w + dx, h: b.h + dy}));
+$('alca').addEventListener('dblclick', () => { st[chave()] = null; reflow(() => {}); });
+$('foco').onclick = () => reflow(() => { st.foco = !st.foco; });
+addEventListener('resize', () => reflow(() => {}));
+addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue = ''; } });
+$('inicio').style.display = 'grid';
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(monta);
+monta();
+}
+</script></body></html>
