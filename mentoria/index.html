@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mentoria com a Marina</title>
+<meta name="claude:search" content="Formulário de interesse em formato de conversa, com uma pergunta por tela, botões grandes, frases de resposta a cada escolha e contador de progresso. A pessoa conta quem é, o momento do escritório, onde mais aperta e a relação com a IA, vê como funciona a mentoria e o investimento, e recebe uma mensagem final. Visual roxo ameixa sobre branco, parecido com um Typeform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0d15);--ink:light-dark(#1b1418,#f6eef2);--soft:light-dark(#6b5a63,#c9b6c0);--plum:#5B2444;--plumL:light-dark(#5B2444,#e0a9c6);--card:light-dark(#ffffff,#24121d);--line:light-dark(#e4d8de,#4a2c3d);--mark:#ffe14d;--claude:#d97757}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:12px;padding:16px max(5vw,16px)}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font:22px 'DM Serif Display',serif;flex:none}
+header b{font-weight:700}header span{color:var(--soft);font-size:14px;display:block;line-height:1.2}
+.bar{height:6px;background:var(--line);margin:0 max(5vw,16px);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--plumL);border-radius:6px;transition:width .5s ease}
+main{min-height:calc(100% - 90px);display:grid;place-items:center;padding:24px max(5vw,16px) 64px}
+.step{width:min(640px,100%);animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 14px}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.6vw,40px)}
+h3{font:400 26px/1.15 'DM Serif Display',Georgia,serif;margin:22px 0 10px}
+.claude{color:var(--claude)}.nm{color:var(--plumL)}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 2px}
+p{margin:0 0 14px;max-width:62ch}.hint{color:var(--soft);font-size:15px}
+input,textarea{width:100%;font:inherit;font-size:20px;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);padding:10px 2px;outline:none;transition:border-color .2s}
+input:focus,textarea:focus{border-color:var(--plumL)}
+textarea{min-height:110px;resize:vertical;border:2px solid var(--line);border-radius:12px;padding:12px}
+input:focus,input:focus-visible,textarea:focus,textarea:focus-visible{outline:none}
+.opts{display:grid;gap:10px;margin:8px 0 4px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.opt:hover{transform:translateX(4px);border-color:var(--plumL)}
+.opt kbd{flex:none;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font:600 14px Manrope,sans-serif;color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--plum);background:var(--plum);color:#fff}
+.opt[aria-pressed=true] kbd{border-color:#fff8;color:#fff}
+.other{margin-top:10px}
+.dots{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
+.dot{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:inherit;font:700 18px Manrope,sans-serif;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.dot.wide{width:auto;padding:0 18px;border-radius:28px}
+.dot:hover{transform:scale(1.08);border-color:var(--plumL)}
+.dot[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.price{border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin:6px 0 4px}
+.price ul{margin:0 0 12px;padding-left:20px}.price li{margin:4px 0}
+.price b{font-size:19px}
+.react{min-height:28px;color:var(--plumL);font-weight:600;font-size:17px;margin-top:14px}
+.react:not(:empty){animation:in .35s ease both}
+.err{color:#c2185b;font-size:15px;min-height:22px;margin-top:6px}
+.cnt{color:var(--soft);font-size:15px;font-weight:600;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.go{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--plum);color:#fff;font:700 17px Manrope,sans-serif;cursor:pointer;transition:transform .15s;text-decoration:none;display:inline-flex;align-items:center}
+.go:hover{transform:scale(1.03)}
+.back{min-height:52px;padding:0 22px;border:2px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:600 16px Manrope,sans-serif;cursor:pointer}
+.back:hover{border-color:var(--plumL)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--plumL);outline-offset:3px}
+.foot{position:fixed;inset:auto 0 0;padding:10px 16px;text-align:center;font-size:13px;color:var(--soft);background:linear-gradient(transparent,var(--bg) 40%)}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.burst i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo" aria-hidden="true">M</div><div><b>Marina de Lara</b><span>Mentoria individual para escritórios de arquitetura</span></div></header>
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+<main id="app" aria-live="polite"></main>
+<script>
+{
+const SEND_URL='https://script.google.com/macros/s/AKfycbzckkpHabaI3V5rdE-j6HVI6yi2MXk1HnzL0-BlE-gesz1axQLzQOjOb1jOT3TRtdUW/exec', SERIE_URL='';
+const FEM=new Set('alice beatriz raquel isabel ingrid carmen ester esther ines inês lourdes miriam mirian karen ruth rute denise simone aline daniele danielle michele michelle jaqueline jacqueline elaine cristiane viviane vivian kelly thais thaís tais taís rose ivone yasmin jasmin evelyn nicole gabriele gabrielle caroline adriane franciele josiane rosane liliane eliane solange isis ísis mel lis liz'.split(' '));
+const MASC=new Set('luca lucca joshua nicola andrea jonas jorge felipe filipe henrique vicente guilherme alexandre duarte andre andré jose josé moises moisés ulisses'.split(' '));
+let st={i:0,a:{}},fim=false;
+const nome1=()=>(st.a.nome||'').trim().split(/\s+/)[0]||'';
+const g=()=>{const n=nome1().toLowerCase();if(!n)return '';if(MASC.has(n))return 'm';if(FEM.has(n)||n.endsWith('a'))return 'f';if(/[ou]$|[^aeiouy]$/.test(n))return 'm';return ''};
+const x=(f,m)=>{const k=g();return k==='f'?f:k==='m'?m:f+'(o)'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const equipe=()=>/^Tenho escritório/.test(st.a.momento||'');
+const usa=()=>!!st.a.ia&&st.a.ia!=='Nunca usei';
+const naoAgora=()=>st.a.agora==='Tenho interesse, mas não para agora';
+const S=[
+ {id:'intro',type:'intro'},
+ {id:'nome',type:'text',ask:()=>'Pra começar, como você se chama?',ph:'Seu nome',ac:'given-name',err:'Me conta o seu nome para eu saber com quem estou falando.'},
+ {id:'whats',type:'tel',ask:()=>`Prazer, ${esc(nome1())}! Qual o seu WhatsApp, com DDD?`,hint:'É por lá que eu vou te chamar para a gente conversar.',ph:'(11) 99999-9999',ac:'tel',err:'Sem o seu número, não consigo dar sequência. Mesmo que a gente já esteja conversando pelo WhatsApp, preciso dele aqui para deixar registrado.'},
+ {id:'email',type:'email',ask:()=>'E o seu e-mail?',ph:'voce@escritorio.com.br',ac:'email',err:'Confere o e-mail? Parece que faltou alguma coisa.'},
+ {id:'insta',type:'text',ask:()=>'Qual o Instagram do seu escritório?',hint:'(ou o seu, caso ainda não tenha um Instagram profissional)',ph:'@seuescritorio',err:'Coloca o seu @, por favor.'},
+ {id:'momento',type:'one',ask:()=>'Agora me conta: como é o seu momento hoje?',opts:()=>[
+  ['Ainda sou estudante e estou bem no início','Que bom começar já com o pé direito!'],
+  [`Sou ${x('recém-formada','recém-formado')} e estou começando na arquitetura ou no design de interiores`,`Começar ${x('organizada','organizado')} faz toda a diferença lá na frente!`],
+  [`Trabalho ${x('sozinha','sozinho')} ou como freelancer, de 1 a 5 anos`,`Sei bem como é segurar tudo ${x('sozinha','sozinho')}. Agora você não está mais ${x('sozinha','sozinho')}: terá a mim e o Claude! 😊`],
+  [`Trabalho ${x('sozinha','sozinho')} ou como freelancer, há mais de 5 anos`,'Com essa estrada, dá para ganhar muito tempo!'],
+  ['Tenho escritório com equipe, de 1 a 5 anos no mercado','Fase boa para deixar tudo nos trilhos!'],
+  ['Tenho escritório com equipe, há mais de 5 anos no mercado','Quanto mais rodado o escritório, mais o Claude aprende com vocês!'],
+  ['Outro','Anotado!',1]]},
+ {id:'equipe',type:'dots',show:equipe,ask:()=>'Quantas pessoas tem a sua equipe, contando com você?',opts:()=>['1','2','3','4','5','6','7','8','9','10','Mais de 10'],err:'Escolhe um número.'},
+ {id:'aperta',type:'one',ask:()=>'Onde mais aperta no seu dia a dia, e você gostaria de otimizar com o <span class="claude">Claude</span>?',hint:'Escolha a que mais pesa hoje.',opts:()=>[
+  ['Organização e gestão do escritório','Casa arrumada, cabeça leve. Vamos dar um jeito nisso!'],
+  ['Etapas de projeto: levantamento, 3D, render, executivo','Essa é uma parte desafiadora, mas que vai te trazer um resultado incrível!'],
+  ['Redes sociais, site e marketing','É o que faz a engrenagem rodar para você ter sempre mais clientes. Vamos focar nisso!'],
+  ['Me enxergo em todas e não sei qual seria a prioridade','Normal! Vamos descobrir juntos por onde é melhor começar.']]},
+ {id:'ia',type:'one',ask:()=>'E com o <span class="claude">Claude</span>, como é a sua relação com essa IA?',opts:()=>[
+  ['Nunca usei','Melhor ainda: a gente já começa do jeito certo!'],
+  ['Já testei, mas não virou rotina','Acontece com muita gente, e vamos dar um jeito nisso!'],
+  ['Uso no dia a dia, mas sem um processo estruturado','Então falta pouco para virar um sistema de verdade!'],
+  ['Já uso bastante e tenho resultados, mas quero melhorar ainda mais','Adoro! Vamos lapidar o que já funciona.']]},
+ {id:'plano',type:'one',show:usa,ask:()=>'Qual plano do <span class="claude">Claude</span> você usa?',hint:'Valores por mês, aproximados em reais (com o dólar e o IOF do cartão em dezembro de 2026).',opts:()=>[['Gratuito'],['Pro (US$ 20, cerca de R$ 120)'],['Max (US$ 100, cerca de R$ 600)'],['Ultra (US$ 200, cerca de R$ 1.200)'],['Team, plano do escritório, assento padrão (US$ 25 por pessoa, cerca de R$ 150 por pessoa)'],['Team, plano do escritório, assento premium (US$ 125 por pessoa, cerca de R$ 750 por pessoa)']]},
+ {id:'investe',type:'one',ask:()=>'Se fizer sentido para o seu escritório, você investiria num plano mais completo do <span class="claude">Claude</span>?',opts:()=>[
+  ['Sim, investiria no Max ou acima (a partir de cerca de R$ 600 por mês)','Adorei! Investir na estrutura faz o escritório crescer de verdade.'],
+  ['Começaria no Pro e subiria para o Max se fizer sentido','Faz todo sentido: um passo de cada vez.'],
+  ['Pretendo ficar no Pro (cerca de R$ 120 por mês)','Com o Pro a gente consegue iniciar a nossa mentoria. Só saiba que o limite de uso acaba muito rápido quando formos automatizar e colocar o Claude para trabalhar em várias frentes do seu escritório.']]},
+ {id:'sonho',type:'long',ask:()=>'Se daqui a um mês uma coisa estivesse diferente no seu escritório, qual seria?',hint:'Uma frase já basta. Pode escrever do seu jeito.',ph:'Escreva aqui...',err:'Escreve nem que seja uma frase curtinha. Ela me ajuda muito a te conhecer.'},
+ {id:'origem',type:'one',ask:()=>'Onde você me conheceu?',opts:()=>[['YouTube'],['Instagram'],['Indicação'],['Outro','',1]]},
+ {id:'agora',type:'one',price:1,opts:()=>[
+  ['Sim, quero conversar sobre a mentoria','Oba! Então só falta enviar.'],
+  ['Tenho interesse, mas não para agora','Tudo bem, só mais duas perguntinhas.']]},
+ {id:'motivo',type:'one',show:naoAgora,ask:()=>'Poxa, que pena que agora não é o momento! O que te fez marcar essa opção?',opts:()=>[
+  ['O valor não cabe no meu orçamento agora'],['Não tenho tempo para me dedicar agora'],['Quero entender melhor como funciona antes'],['Outro','',1]]},
+ {id:'enxuto',type:'one',show:naoAgora,ask:()=>'Estou preparando um formato mais enxuto, para você aplicar um pouco do que eu ensino por conta própria. Quer que eu te avise quando sair?',opts:()=>[
+  ['Sim, quero saber!','Combinado, você vai estar entre as primeiras pessoas a saber.'],[`Não, ${x('obrigada','obrigado')}`]]}
+];
+const vis=()=>S.filter(s=>!s.show||s.show());
+const cur=()=>vis()[st.i];
+const L='ABCDEFGHIJKL';
+const app=document.getElementById('app'),bar=document.getElementById('bar');
+const fmtTel=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(!d)return '';if(d.length<=2)return '('+d;const dd=d.slice(0,2),r=d.slice(2);if(r.length<=4)return `(${dd}) ${r}`;if(d.length<=10)return `(${dd}) ${r.slice(0,4)}-${r.slice(4)}`;return `(${dd}) ${r.slice(0,5)}-${r.slice(5)}`};
+function intro(){return `<div class="step"><h1>Que bom te ver por aqui!</h1>
+<p>Muita gente começa pelas dicas soltas da internet e pelos <b>prompts e skills prontos</b> de outras pessoas, e nunca chega a ter o Claude <b>trabalhando de verdade</b>, de um jeito robusto, para o próprio escritório, 24 horas por dia. Aqui o caminho é outro: tudo é montado <b>do jeito do seu escritório</b>, sem depender do sistema de ninguém, e <b>o controle fica com você</b>.</p>
+<p>A mentoria é <mark>individual</mark>: eu entro no dia a dia do seu escritório, entendo como você(s) trabalha(m) e monto tudo junto com você(s). Pode ser na organização e na gestão, nas etapas de projeto, nas redes sociais e no site, ou um pouquinho de tudo. Isso a gente define juntos já no primeiro encontro, com foco no que mais aperta para você(s) agora.</p>
+<p>São <b>4 encontros individuais</b>, com acompanhamento pelo WhatsApp entre eles. Por isso eu abro <b>poucas vagas por vez</b>: é o que garante que cada escritório tenha a minha atenção de verdade.</p>
+<p class="hint">Leva uns 2 minutinhos e não tem compromisso.</p>
+<div class="row"><button class="go" id="next">Vamos começar</button></div></div>`}
+const price=`<h2>Como funciona a mentoria</h2><div class="price"><ul><li>4 encontros individuais, de 2 horas cada</li><li>De 1 a 2 meses, no ritmo que fizer sentido para você(s)</li><li>Acompanhamento pelo WhatsApp entre os encontros</li></ul>
+<b>Investimento: R$ 1.900 à vista no Pix, ou 3x de R$ 680 no cartão</b></div><h3>Faz sentido para você agora?</h3>`;
+function field(s){const v=st.a[s.id]??'';
+ if(s.type==='long')return `<textarea id="f_${s.id}" placeholder="${s.ph}">${esc(v)}</textarea>`;
+ if(s.type==='dots')return `<div class="dots" role="group">${s.opts().map((o,k)=>`<button class="dot${o.length>2?' wide':''}" id="o_${s.id}_${k}" data-k="${k}" aria-pressed="${v===o}">${o}</button>`).join('')}</div>`;
+ if(s.type==='one'){const os=s.opts(),sel=os.find(o=>o[0]===v);
+  return `<div class="opts" role="group">${os.map((o,k)=>`<button class="opt" id="o_${s.id}_${k}" data-k="${k}" aria-pressed="${v===o[0]}"><kbd>${L[k]}</kbd>${o[0]}</button>`).join('')}</div>${sel&&sel[2]?`<input class="other" id="f_${s.id}_outro" placeholder="Escreva aqui" value="${esc(st.a[s.id+'_outro']||'')}">`:''}`}
+ return `<input id="f_${s.id}" type="${s.type==='tel'?'tel':s.type==='email'?'email':'text'}" placeholder="${s.ph}" autocomplete="${s.ac||'off'}" value="${esc(v)}">`}
+function reactFor(s){if(s.type!=='one')return '';const o=s.opts().find(o=>o[0]===st.a[s.id]);return o&&o[1]?esc(o[1]):''}
+function ask(s){const n=vis().length-1,last=st.i===n;
+ return `<div class="step">${s.price?price:`<h2>${s.ask()}</h2>`}${s.hint?`<p class="hint">${s.hint}</p>`:''}${field(s)}
+ <div class="react" id="react">${reactFor(s)}</div><div class="err" id="err"></div>
+ <div class="cnt">${st.i} de ${n}</div>
+ <div class="row"><button class="go" id="next">${last?'Enviar':'Próximo'}</button><button class="back" id="back">Voltar</button></div></div>`}
+function done(){const n=`<span class="nm">${esc(nome1())}</span>`;let t;
+ if(naoAgora()&&st.a.enxuto==='Sim, quero saber!')t=`<h1>Recebi, ${n}!</h1><p>Quando tiver novidade sobre esse novo formato, eu te chamo no WhatsApp.</p>`;
+ else if(naoAgora())t=`<h1>Que pena, ${n}!</h1><p>Nos vemos num próximo momento.</p>`;
+ else t=`<h1>Recebi, ${n}!</h1><p>Logo eu te chamo no WhatsApp para a gente conversar sobre o seu escritório.</p>`;
+ return `<div class="step">${t}<p>Enquanto isso, se quiser, dá uma maratonada nos vídeos da minha série no YouTube.</p><div class="row">${SERIE_URL?`<a class="go" href="${SERIE_URL}" target="_blank" rel="noopener">Ver a série no YouTube</a>`:'<span class="hint">O link da série entra aqui quando ela estiver no ar.</span>'}</div></div>`}
+function burst(){const b=document.createElement('div');b.className='burst';const c=['#5B2444','#ffe14d','#c98aa9','#1b1418'];
+ b.innerHTML=Array.from({length:40},(_,k)=>`<i style="left:${Math.random()*100}%;background:${c[k%4]};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.append(b);setTimeout(()=>b.remove(),3500)}
+function valid(s){const v=st.a[s.id];
+ if(s.type==='intro')return '';
+ if(s.type==='one'){if(!v)return 'Marque pelo menos uma opção.';const o=s.opts().find(o=>o[0]===v);if(o&&o[2]&&!(st.a[s.id+'_outro']||'').trim())return 'Conta para mim em poucas palavras.';return ''}
+ if(s.type==='dots')return v?'':s.err;
+ if(!v||!String(v).trim())return s.err;
+ if(s.type==='email'&&!/^\S+@\S+\.\S+$/.test(v))return s.err;
+ if(s.type==='tel'&&String(v).replace(/\D/g,'').length<10)return s.err;
+ return ''}
+function lab(){const b=document.getElementById('next'),c=app.querySelector('.cnt'),n=vis().length-1;if(b&&st.i>0)b.textContent=st.i===n?'Enviar':'Próximo';if(c)c.textContent=st.i+' de '+n}
+function clr(){const e=document.getElementById('err');if(e)e.textContent=''}
+function render(){const V=vis(),n=V.length-1;bar.style.width=(fim?100:(st.i/n)*100)+'%';
+ if(fim){app.innerHTML=done();burst();return}
+ if(st.i>n)st.i=n;
+ const s=V[st.i];app.innerHTML=s.type==='intro'?intro():ask(s);
+ const f=document.getElementById('f_'+s.id);
+ if(f){f.focus();f.oninput=()=>{if(s.type==='tel')f.value=fmtTel(f.value);st.a[s.id]=f.value;clr();snap()};f.onkeydown=e=>{if(e.key==='Enter'&&(s.type!=='long'||e.ctrlKey)){e.preventDefault();next()}}}
+ const fo=document.getElementById('f_'+s.id+'_outro');if(fo){fo.oninput=()=>{st.a[s.id+'_outro']=fo.value;clr();snap()};fo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}}}
+ app.querySelectorAll('.opt,.dot').forEach(b=>b.onclick=()=>pick(s,+b.dataset.k));
+ document.getElementById('next').onclick=next;
+ const bk=document.getElementById('back');if(bk)bk.onclick=()=>{st.i=Math.max(0,st.i-1);snap();render()}}
+function pick(s,k){const o=s.opts()[k],val=Array.isArray(o)?o[0]:o,had=st.a[s.id];st.a[s.id]=val;snap();clr();lab();
+ if(s.type==='one'){const os=s.opts(),needs=os[k][2],hadO=(os.find(q=>q[0]===had)||[])[2];
+  if(needs||hadO){render();const r=document.getElementById('react');if(r)r.textContent=os[k][1]||'';if(needs)document.getElementById('f_'+s.id+'_outro')?.focus();return}
+  app.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',os[b.dataset.k][0]===val));
+  const r=document.getElementById('react');r.textContent='';requestAnimationFrame(()=>r.textContent=os[k][1]||'')}
+ else app.querySelectorAll('.dot').forEach(b=>b.setAttribute('aria-pressed',s.opts()[b.dataset.k]===val))}
+function next(){const s=cur(),e=valid(s);if(e){document.getElementById('err').textContent=e;return}
+ if(st.i>=vis().length-1){fim=true;send()}else st.i++;snap();render();scrollTo(0,0)}
+function send(){if(!SEND_URL)return;const body=new URLSearchParams();for(const s of vis()){if(s.type==='intro')continue;body.append(s.id,st.a[s.id]||'');if(st.a[s.id+'_outro'])body.append(s.id+'_outro',st.a[s.id+'_outro'])}
+ fetch(SEND_URL,{method:'POST',mode:'no-cors',body}).catch(()=>{})}
+addEventListener('keydown',e=>{if(fim||/input|textarea/i.test(e.target.tagName))return;const s=cur();if(!s||s.type!=='one')return;
+ const k=L.indexOf(e.key.toUpperCase());if(k>=0&&k<s.opts().length)pick(s,k);else if(e.key==='Enter')next()});
+function snap(){window.claude?.hot?.snapshot?.(()=>({st,fim}))}
+const start=d=>{if(d&&d.st){st=d.st;fim=!!d.fim}render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
